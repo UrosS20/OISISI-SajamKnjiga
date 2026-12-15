@@ -6,7 +6,39 @@
         xmlns:local="clr-namespace:WPF"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
-    <Grid>
-        
-    </Grid>
+    <DockPanel>
+        <!-- Traka sa menijima -->
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" Height="24">
+            <MenuItem Header="File"/>
+            <MenuItem Header="Edit"/>
+            <MenuItem Header="Help"/>
+        </Menu>
+
+        <!-- Traka sa alatkama -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar x:Name="MainToolBar" Height="32"/>
+        </ToolBarTray>
+
+        <!-- Statusna traka -->
+        <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom" Height="25">
+            <StatusBarItem>
+                <TextBlock Text="Sajam knjiga"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Centralni panel sa tabovima -->
+        <TabControl x:Name="MainTabControl" Margin="5">
+            <TabItem Header="Posetioci" x:Name="TabPosetioci">
+                <DataGrid x:Name="dgPosetioci" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"/>
+            </TabItem>
+
+            <TabItem Header="Autori" x:Name="TabAutori">
+                <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"/>
+            </TabItem>
+
+            <TabItem Header="Knjige" x:Name="TabKnjige">
+                <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>
