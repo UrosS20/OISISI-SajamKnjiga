@@ -5,13 +5,90 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WPF"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Sajam knjiga"
+        WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded"
+        PreviewKeyDown="Window_PreviewKeyDown" Height="219" Width="668">
+
     <DockPanel>
-        <!-- Traka sa menijima -->
+        <!-- 8.6 MENU BAR -->
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" Height="24">
-            <MenuItem Header="File"/>
-            <MenuItem Header="Edit"/>
-            <MenuItem Header="Help"/>
+            <!-- FILE -->
+            <MenuItem Header="_File">
+                <MenuItem x:Name="MenuNew" Header="_New" InputGestureText="Ctrl+N">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem x:Name="MenuSave" Header="_Save" InputGestureText="Ctrl+S">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74E;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem Header="_Open">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8E5;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+
+                    <MenuItem Header="Posetioci" Click="OpenPosetioci_Click">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE716;" VerticalAlignment="Center"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem Header="Knjige" Click="OpenKnjige_Click">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE82D;" VerticalAlignment="Center"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem Header="Autori" Click="OpenAutori_Click">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE77B;" VerticalAlignment="Center"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+
+                    <MenuItem x:Name="MenuOpenIzdavaci" Header="Izdavači">
+                        <MenuItem.Icon>
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE731;" VerticalAlignment="Center"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <Separator/>
+
+                <MenuItem Header="_Close" InputGestureText="Ctrl+C" Click="MenuClose_Click">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE711;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- EDIT -->
+            <MenuItem Header="_Edit">
+                <MenuItem x:Name="MenuEdit" Header="_Edit">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+
+                <MenuItem x:Name="MenuDelete" Header="_Delete">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+
+            <!-- HELP -->
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Click="MenuAbout_Click">
+                    <MenuItem.Icon>
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE946;" VerticalAlignment="Center"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
         </Menu>
 
         <!-- Traka sa alatkama -->
