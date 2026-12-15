@@ -1,5 +1,5 @@
 <Solution>
   <Project Path="ConsoleClient/ConsoleClient.csproj" />
   <Project Path="Core/Core.csproj" />
-  <Project Path="WPF/WPF.csproj" Id="c3c3f354-4aed-447e-b067-5335b5386cc8" />
+  <Project Path="WPF/WPF.csproj" Id="a1739423-a1fb-4779-b4de-c5ddea7aa106" />
 </Solution>
