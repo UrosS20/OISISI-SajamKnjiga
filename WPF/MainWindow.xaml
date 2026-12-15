@@ -121,9 +121,21 @@
         </Border>
 
         <!-- Statusna traka -->
-        <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom" Height="25">
-            <StatusBarItem>
-                <TextBlock Text="Sajam knjiga"/>
+        <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom" Height="26" Background="#FFF0F0F0" BorderBrush="#FFD0D0D0" BorderThickness="0,1,0,0">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel LastChildFill="False"/>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+
+            <!-- Leva strana: Naziv aplikacije - Naziv otvorenog taba -->
+            <StatusBarItem DockPanel.Dock="Left" Margin="5,0,0,0">
+                <TextBlock x:Name="lblStatusAppTab" Text="Sajam knjiga - Posetioci"/>
+            </StatusBarItem>
+
+            <!-- Desna strana: Trenutno vreme i datum -->
+            <StatusBarItem DockPanel.Dock="Right" Margin="0,0,10,0">
+                <TextBlock x:Name="lblStatusDateTime"/>
             </StatusBarItem>
         </StatusBar>
 
