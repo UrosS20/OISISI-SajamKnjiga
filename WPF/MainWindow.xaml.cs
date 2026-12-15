@@ -19,15 +19,6 @@ namespace WPF
             this.Top = (SystemParameters.PrimaryScreenHeight - this.Height) / 2;
         }
 
-        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
-            {
-                MenuClose_Click(sender, e);
-                e.Handled = true;
-            }
-        }
-
         private void OpenPosetioci_Click(object sender, RoutedEventArgs e) => MainTabControl.SelectedItem = TabPosetioci;
         private void OpenKnjige_Click(object sender, RoutedEventArgs e) => MainTabControl.SelectedItem = TabKnjige;
         private void OpenAutori_Click(object sender, RoutedEventArgs e) => MainTabControl.SelectedItem = TabAutori;
@@ -48,6 +39,19 @@ namespace WPF
             sb.AppendLine("• Luka Stojakovic");
 
             MessageBox.Show(sb.ToString(), "About - Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
+            {
+                // Ako korisnik kopira tekst u polju za pretragu, nemoj zatvoriti prozor
+                if (Keyboard.FocusedElement is System.Windows.Controls.TextBox)
+                    return;
+
+                MenuClose_Click(sender, e);
+                e.Handled = true;
+            }
         }
     }
 }
