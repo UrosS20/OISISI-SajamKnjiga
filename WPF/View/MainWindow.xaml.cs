@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace WPF
+namespace WPF.View
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
