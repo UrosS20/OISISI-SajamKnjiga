@@ -8,7 +8,7 @@
         Title="Sajam knjiga"
         WindowStartupLocation="CenterScreen"
         Loaded="Window_Loaded"
-        PreviewKeyDown="Window_PreviewKeyDown" Height="219" Width="668">
+        PreviewKeyDown="Window_PreviewKeyDown" Height="301" Width="668">
 
     <DockPanel>
         <!-- 8.6 MENU BAR -->
