@@ -4,17 +4,30 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Core.DAO;
+using Core.Models;
 
 namespace WPF
 {
     public partial class MainWindow : Window
     {
         private DispatcherTimer _statusTimer;
+        private readonly PosetilacDAO _posetilacDAO = new PosetilacDAO();
+        private readonly AutorDAO _autorDAO = new AutorDAO();
+        private readonly KnjigaDAO _knjigaDAO = new KnjigaDAO();
 
         public MainWindow()
         {
             InitializeComponent();
+            UcitajPodatke();
             PokreniStatusSat();
+        }
+
+        private void UcitajPodatke()
+        {
+            dgPosetioci.ItemsSource = _posetilacDAO.GetAllPosetioci();
+            dgAutori.ItemsSource = _autorDAO.GetAllAutor();
+            dgKnjige.ItemsSource = _knjigaDAO.GetAllKnjige();
         }
 
         private void PokreniStatusSat()
@@ -35,6 +48,8 @@ namespace WPF
             if (MainTabControl.SelectedItem is TabItem aktivniTab && lblStatusAppTab != null)
             {
                 lblStatusAppTab.Text = $"Sajam knjiga - {aktivniTab.Header}";
+                if (txtPretraga != null && string.IsNullOrWhiteSpace(txtPretraga.Text))
+                    UcitajPodatke();
             }
         }
 
@@ -55,6 +70,38 @@ namespace WPF
             this.Close();
         }
 
+        private void BtnToolbarSearch_Click(object sender, RoutedEventArgs e)
+        {
+            PretraziAktivniTab();
+        }
+
+        private void txtPretraga_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                PretraziAktivniTab();
+                e.Handled = true;
+            }
+        }
+
+        private void PretraziAktivniTab()
+        {
+            string kriterijum = txtPretraga.Text.Trim();
+
+            if (MainTabControl.SelectedItem == TabPosetioci)
+                dgPosetioci.ItemsSource = string.IsNullOrWhiteSpace(kriterijum)
+                    ? _posetilacDAO.GetAllPosetioci()
+                    : _posetilacDAO.Search(kriterijum);
+            else if (MainTabControl.SelectedItem == TabAutori)
+                dgAutori.ItemsSource = string.IsNullOrWhiteSpace(kriterijum)
+                    ? _autorDAO.GetAllAutor()
+                    : _autorDAO.Search(kriterijum);
+            else if (MainTabControl.SelectedItem == TabKnjige)
+                dgKnjige.ItemsSource = string.IsNullOrWhiteSpace(kriterijum)
+                    ? _knjigaDAO.GetAllKnjige()
+                    : _knjigaDAO.Search(kriterijum);
+        }
+
         private void MenuAbout_Click(object sender, RoutedEventArgs e)
         {
             StringBuilder sb = new StringBuilder();
@@ -66,19 +113,6 @@ namespace WPF
             sb.AppendLine("• Luka Stojakovic");
 
             MessageBox.Show(sb.ToString(), "About - Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
-            {
-                // Ako korisnik kopira tekst u polju za pretragu, nemoj zatvoriti prozor
-                if (Keyboard.FocusedElement is TextBox)
-                    return;
-
-                MenuClose_Click(sender, e);
-                e.Handled = true;
-            }
         }
     }
 }
