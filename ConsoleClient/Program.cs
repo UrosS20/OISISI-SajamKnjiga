@@ -4,6 +4,7 @@ using Core.Models;
 
 var adresaDao = new AdresaDAO();
 var autorDao = new AutorDAO();
+var autorKnjigaDao = new AutorKnjigaDAO();
 var izdavacDao = new IzdavacDAO();
 var knjigaDao = new KnjigaDAO();
 var posetilacDao = new PosetilacDAO();
@@ -159,8 +160,7 @@ void AuthorMenu()
 {
     while (true)
     {
-        ShowCrudMenu("AUTORI");
-        Console.WriteLine("5. Pretraga");
+        ShowCrudMenu("AUTORI", includeSearch: true);
         switch (ReadText("Izbor: "))
         {
             case "1": autorDao.AddAutor(ReadAuthor()); Pause("Autor je dodat."); break;
@@ -169,7 +169,20 @@ void AuthorMenu()
                 if (autorDao.GetAutorByID(id) == null) { Pause("Autor ne postoji."); break; }
                 Pause(autorDao.UpdateAutor(ReadAuthor(id)) == null ? "Autor ne postoji." : "Autor je izmenjen.");
                 break;
-            case "3": Pause(autorDao.RemoveAutor(ReadInt("ID autora: ")) == null ? "Autor ne postoji." : "Autor je obrisan."); break;
+            case "3":
+            {
+                int authorId = ReadInt("ID autora: ");
+                if (autorDao.GetAutorByID(authorId) == null)
+                {
+                    Pause("Autor ne postoji.");
+                    break;
+                }
+
+                autorKnjigaDao.RemoveVezeZaAutora(authorId);
+                autorDao.RemoveAutor(authorId);
+                Pause("Autor je obrisan.");
+                break;
+            }
             case "4": PrintAll(autorDao.GetAllAutor()); break;
             case "5": PrintAll(autorDao.Search(ReadText("Pretraga autora: "))); break;
             case "0": return;
@@ -192,7 +205,25 @@ void PublisherMenu()
                 izdavacDao.Update(new Izdavac(id, ReadText("Novi naziv: ")));
                 Pause("Izdavač je izmenjen.");
                 break;
-            case "3": izdavacDao.Delete(ReadInt("ID izdavača: ")); Pause("Brisanje je izvršeno."); break;
+            case "3":
+            {
+                int publisherId = ReadInt("ID izdavača: ");
+                if (izdavacDao.GetById(publisherId) == null)
+                {
+                    Pause("Izdavač ne postoji.");
+                    break;
+                }
+
+                if (knjigaDao.GetAllKnjige().Any(book => book.IzdavacId == publisherId))
+                {
+                    Pause("Izdavač ne može biti obrisan jer postoje knjige koje mu pripadaju.");
+                    break;
+                }
+
+                izdavacDao.Delete(publisherId);
+                Pause("Izdavač je obrisan.");
+                break;
+            }
             case "4": PrintAll(izdavacDao.GetAll()); break;
             case "0": return;
             default: Pause("Nepoznata opcija."); break;
@@ -204,19 +235,56 @@ void BookMenu()
 {
     while (true)
     {
-        ShowCrudMenu("KNJIGE");
-        Console.WriteLine("5. Pretraga");
+        ShowCrudMenu("KNJIGE", includeSearch: true);
         switch (ReadText("Izbor: "))
         {
-            case "1": knjigaDao.AddKnjiga(ReadBook()); Pause("Knjiga je dodata."); break;
+            case "1":
+            {
+                Knjiga book = ReadBook();
+                knjigaDao.AddKnjiga(book);
+                SaveBookAuthors(book);
+                Pause("Knjiga je dodata.");
+                break;
+            }
             case "2":
+            {
                 int id = ReadInt("ID knjige: ");
                 if (knjigaDao.GetKnjigaByID(id) == null) { Pause("Knjiga ne postoji."); break; }
-                Pause(knjigaDao.UpdateKnjiga(ReadBook(id)) == null ? "Knjiga ne postoji." : "Knjiga je izmenjena.");
+
+                Knjiga updatedBook = ReadBook(id);
+                if (knjigaDao.UpdateKnjiga(updatedBook) == null)
+                {
+                    Pause("Knjiga ne postoji.");
+                    break;
+                }
+
+                SaveBookAuthors(updatedBook);
+                Pause("Knjiga je izmenjena.");
                 break;
-            case "3": Pause(knjigaDao.RemoveKnjiga(ReadInt("ID knjige: ")) == null ? "Knjiga ne postoji." : "Knjiga je obrisana."); break;
-            case "4": PrintAll(knjigaDao.GetAllKnjige()); break;
-            case "5": PrintAll(knjigaDao.Search(ReadText("Pretraga knjiga: "))); break;
+            }
+            case "3":
+            {
+                int id = ReadInt("ID knjige: ");
+                if (knjigaDao.GetKnjigaByID(id) == null)
+                {
+                    Pause("Knjiga ne postoji.");
+                    break;
+                }
+
+                if (kupovinaDao.GettAllKupovine().Any(purchase => purchase.KupljenaKnjiga.Id == id))
+                {
+                    Pause("Knjiga ne može biti obrisana jer postoje evidentirane kupovine.");
+                    break;
+                }
+
+                knjigaDao.RemoveKnjiga(id);
+                autorKnjigaDao.RemoveVezeZaKnjigu(id);
+                zeljeDao.RemoveZeljeZaKnjigu(id);
+                Pause("Knjiga je obrisana.");
+                break;
+            }
+            case "4": PrintAll(GetBooksWithAuthors(knjigaDao.GetAllKnjige())); break;
+            case "5": PrintAll(GetBooksWithAuthors(knjigaDao.Search(ReadText("Pretraga knjiga: ")))); break;
             case "0": return;
             default: Pause("Nepoznata opcija."); break;
         }
@@ -243,7 +311,27 @@ void VisitorMenu()
                 if (posetilacDao.GetPosetilacByID(id) == null) { Pause("Posetilac ne postoji."); break; }
                 Pause(posetilacDao.UpdatePosetilac(ReadVisitor(id)) == null ? "Posetilac ne postoji." : "Posetilac je izmenjen.");
                 break;
-            case "3": Pause(posetilacDao.RemovePosetilac(ReadInt("ID posetioca: ")) == null ? "Posetilac ne postoji." : "Posetilac je obrisan."); break;
+            case "3":
+            {
+                int visitorId = ReadInt("ID posetioca: ");
+                Posetilac? visitor = posetilacDao.GetPosetilacByID(visitorId);
+                if (visitor == null)
+                {
+                    Pause("Posetilac ne postoji.");
+                    break;
+                }
+
+                if (kupovinaDao.GettAllKupovine().Any(purchase => purchase.PosetilacKupuje.BrojClanskeKarte == visitor.BrojClanskeKarte))
+                {
+                    Pause("Posetilac ne može biti obrisan jer postoje evidentirane kupovine.");
+                    break;
+                }
+
+                zeljeDao.RemoveZeljeZaPosetioca(visitor.BrojClanskeKarte);
+                posetilacDao.RemovePosetilac(visitorId);
+                Pause("Posetilac je obrisan.");
+                break;
+            }
             case "4": PrintAll(posetilacDao.GetAllPosetioci()); break;
             case "5":
             {
@@ -262,7 +350,6 @@ void VisitorMenu()
                 Pause();
                 break;
             }
-            case "6": PrintAll(posetilacDao.GetAllPosetioci()); break;
             case "0": return;
             default: Pause("Nepoznata opcija."); break;
         }
@@ -309,15 +396,79 @@ Autor ReadAuthor(int id = 0) => new(
     ReadInt("Godine iskustva: "),
     new List<Knjiga>());
 
-Knjiga ReadBook(int id = 0) => new(
-    id,
-    ReadText("ISBN: "),
-    ReadText("Naziv: "),
-    ReadText("Žanr: "),
-    ReadInt("Godina izdanja: "),
-    ReadDouble("Cena: "),
-    ReadInt("Broj strana: "),
-    ReadInt("ID izdavača: "));
+Knjiga ReadBook(int id = 0)
+{
+    Knjiga book = new(
+        id,
+        ReadText("ISBN: "),
+        ReadText("Naziv: "),
+        ReadText("Žanr: "),
+        ReadInt("Godina izdanja: "),
+        ReadDouble("Cena: "),
+        ReadInt("Broj strana: "),
+        ReadInt("ID izdavača: "));
+    book.Autori = ReadBookAuthors();
+    return book;
+}
+
+List<Autor> ReadBookAuthors()
+{
+    while (true)
+    {
+        string input = ReadText("ID-jevi autora, razdvojeni zarezima (prazno ako nema): ");
+        if (string.IsNullOrWhiteSpace(input)) return new List<Autor>();
+
+        string[] authorIds = input.Split(',', StringSplitOptions.TrimEntries);
+        List<Autor> authors = new();
+        bool valid = true;
+
+        foreach (string authorIdText in authorIds)
+        {
+            if (!int.TryParse(authorIdText, out int authorId))
+            {
+                valid = false;
+                break;
+            }
+
+            Autor? author = autorDao.GetAutorByID(authorId);
+            if (author == null)
+            {
+                valid = false;
+                break;
+            }
+
+            if (!authors.Any(a => a.Id == authorId)) authors.Add(author);
+        }
+
+        if (valid) return authors;
+        Console.WriteLine("Unet je neispravan ID autora. Pokušajte ponovo.");
+    }
+}
+
+void SaveBookAuthors(Knjiga book)
+{
+    foreach (AutorKnjiga relation in autorKnjigaDao.GetAllAutoKnjigaVeze().Where(v => v.KnjigaId == book.Id).ToList())
+        autorKnjigaDao.RemoveVeza(relation.AutorId, relation.KnjigaId);
+
+    foreach (Autor author in book.Autori)
+        autorKnjigaDao.AddVeza(author.Id, book.Id);
+}
+
+List<Knjiga> GetBooksWithAuthors(IEnumerable<Knjiga> books)
+{
+    List<AutorKnjiga> relations = autorKnjigaDao.GetAllAutoKnjigaVeze();
+    foreach (Knjiga book in books)
+    {
+        book.Autori = relations
+            .Where(relation => relation.KnjigaId == book.Id)
+            .Select(relation => autorDao.GetAutorByID(relation.AutorId))
+            .Where(author => author != null)
+            .Select(author => author!)
+            .ToList();
+    }
+
+    return books.ToList();
+}
 
 Posetilac ReadVisitor(int id = 0) => new(
     id,
@@ -333,14 +484,29 @@ Posetilac ReadVisitor(int id = 0) => new(
 
 Kupovina ReadPurchase(int id = 0)
 {
-    string cardNumber = ReadText("Broj članske karte: ");
-    int bookId = ReadInt("ID knjige: ");
-    return new Kupovina(id, ReadDateTime("Datum kupovine (yyyy-MM-dd): "), ReadDouble("Ocena: "), ReadText("Komentar: "))
+    while (true)
     {
-        BrojClanskeKarte = cardNumber,
-        PosetilacKupuje = new Posetilac { BrojClanskeKarte = cardNumber },
-        KupljenaKnjiga = new Knjiga { Id = bookId }
-    };
+        string cardNumber = ReadText("Broj članske karte: ");
+        if (!posetilacDao.GetAllPosetioci().Any(visitor => visitor.BrojClanskeKarte == cardNumber))
+        {
+            Console.WriteLine("Posetilac ne postoji.");
+            continue;
+        }
+
+        int bookId = ReadInt("ID knjige: ");
+        if (knjigaDao.GetKnjigaByID(bookId) == null)
+        {
+            Console.WriteLine("Knjiga ne postoji.");
+            continue;
+        }
+
+        return new Kupovina(id, ReadDateTime("Datum kupovine (yyyy-MM-dd): "), ReadDouble("Ocena: "), ReadText("Komentar: "))
+        {
+            BrojClanskeKarte = cardNumber,
+            PosetilacKupuje = new Posetilac { BrojClanskeKarte = cardNumber },
+            KupljenaKnjiga = new Knjiga { Id = bookId }
+        };
+    }
 }
 
 StatusPosetioca ReadStatus()
@@ -348,7 +514,8 @@ StatusPosetioca ReadStatus()
     while (true)
     {
         string value = ReadText("Status (R/V): ").ToUpperInvariant();
-        if (Enum.TryParse(value, out StatusPosetioca status)) return status;
+        if (value == "R") return StatusPosetioca.R;
+        if (value == "V") return StatusPosetioca.V;
         Console.WriteLine("Unesite R ili V.");
     }
 }
@@ -396,7 +563,7 @@ DateTime ReadDateTime(string prompt)
     }
 }
 
-void ShowCrudMenu(string name)
+void ShowCrudMenu(string name, bool includeSearch = false)
 {
     Console.Clear();
     Console.WriteLine($"=== {name} ===");
@@ -404,6 +571,7 @@ void ShowCrudMenu(string name)
     Console.WriteLine("2. Izmena");
     Console.WriteLine("3. Brisanje");
     Console.WriteLine("4. Prikaz svih");
+    if (includeSearch) Console.WriteLine("5. Pretraga");
     Console.WriteLine("0. Nazad");
 }
 

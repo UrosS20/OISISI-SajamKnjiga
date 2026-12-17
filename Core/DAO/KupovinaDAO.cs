@@ -1,8 +1,6 @@
 ﻿using Core.Models;
 using Core.Storage;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace Core.DAO
 {
@@ -36,7 +34,9 @@ namespace Core.DAO
             Kupovina? oldKupovina = GetKupovinaByID(kupovina.Id);
             if (oldKupovina == null) return null;
 
-            oldKupovina.Id = kupovina.Id;
+            oldKupovina.PosetilacKupuje = kupovina.PosetilacKupuje;
+            oldKupovina.KupljenaKnjiga = kupovina.KupljenaKnjiga;
+            oldKupovina.BrojClanskeKarte = kupovina.BrojClanskeKarte;
             oldKupovina.DatumKupovine = kupovina.DatumKupovine;
             oldKupovina.Ocena = kupovina.Ocena;
             oldKupovina.Komentar = kupovina.Komentar;

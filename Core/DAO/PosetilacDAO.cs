@@ -1,9 +1,6 @@
 ﻿using Core.Models;
 using Core.Storage;
-using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Xml.Linq;
 
 namespace Core.DAO
 {
@@ -46,6 +43,7 @@ namespace Core.DAO
             oldPosetialac.BrojClanskeKarte = posetilac.BrojClanskeKarte;
             oldPosetialac.TrenutnaGodinaClanstva = posetilac.TrenutnaGodinaClanstva;
             oldPosetialac.Status = posetilac.Status;
+            oldPosetialac.ProsecnaOcenaRecenzije = posetilac.ProsecnaOcenaRecenzije;
 
             _storage.Save(_posetioci);
             return oldPosetialac;

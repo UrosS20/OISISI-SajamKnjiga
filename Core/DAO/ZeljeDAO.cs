@@ -40,6 +40,18 @@ namespace Core.DAO
             return zelja;
         }
 
+        public void RemoveZeljeZaPosetioca(string brojClanskeKarte)
+        {
+            if (_zelje.RemoveAll(z => z.BrojClanskeKarte == brojClanskeKarte) > 0)
+                _storage.Save(_zelje);
+        }
+
+        public void RemoveZeljeZaKnjigu(int knjigaId)
+        {
+            if (_zelje.RemoveAll(z => z.KnjigaId == knjigaId.ToString()) > 0)
+                _storage.Save(_zelje);
+        }
+
         public Zelje? GetZelja(string brojClanskeKarte, int knjigaId)
         {
             return _zelje.Find(z =>

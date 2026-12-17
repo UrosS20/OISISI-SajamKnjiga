@@ -79,6 +79,7 @@ namespace Core.Models
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
+            sb.Append($"ID: {Id}, ");
             sb.Append($"ISBN: {ISBN}, ");
             sb.Append($"NAZIV: {Naziv}, ");
             sb.Append($"ŽANR: {ZanrKnjige}, ");
