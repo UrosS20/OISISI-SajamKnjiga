@@ -1,14 +1,41 @@
-﻿using System.Text;
+﻿using System;
+using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace WPF
 {
     public partial class MainWindow : Window
     {
+        private DispatcherTimer _statusTimer;
+
         public MainWindow()
         {
             InitializeComponent();
+            PokreniStatusSat();
+        }
+
+        private void PokreniStatusSat()
+        {
+            lblStatusDateTime.Text = DateTime.Now.ToString("HH:mm dd.MM.yyyy.");
+
+            _statusTimer = new DispatcherTimer();
+            _statusTimer.Interval = TimeSpan.FromSeconds(1);
+            _statusTimer.Tick += (s, e) =>
+            {
+                lblStatusDateTime.Text = DateTime.Now.ToString("HH:mm dd.MM.yyyy.");
+            };
+            _statusTimer.Start();
+        }
+
+        private void MainTabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (MainTabControl.SelectedItem is TabItem aktivniTab && lblStatusAppTab != null)
+            {
+                lblStatusAppTab.Text = $"Sajam knjiga - {aktivniTab.Header}";
+            }
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -35,7 +62,7 @@ namespace WPF
             sb.AppendLine("Informacioni sistem uprave sajma knjiga za evidenciju posetilaca, autora, knjiga, izdavača i kupovina.");
             sb.AppendLine();
             sb.AppendLine("Autori aplikacije:");
-            sb.AppendLine("• Uros Savkovic ");
+            sb.AppendLine("• Uros Savkovic");
             sb.AppendLine("• Luka Stojakovic");
 
             MessageBox.Show(sb.ToString(), "About - Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -46,7 +73,7 @@ namespace WPF
             if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.C)
             {
                 // Ako korisnik kopira tekst u polju za pretragu, nemoj zatvoriti prozor
-                if (Keyboard.FocusedElement is System.Windows.Controls.TextBox)
+                if (Keyboard.FocusedElement is TextBox)
                     return;
 
                 MenuClose_Click(sender, e);
