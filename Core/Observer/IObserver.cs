@@ -1,4 +1,4 @@
-﻿namespace CRUDExample.Observer
+﻿namespace Core.Observer
 {
     public interface IObserver
     {

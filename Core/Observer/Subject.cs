@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
+using Core.Observer;
 
-namespace CRUDExample.Observer
+namespace Core.Observer
 {
     public class Subject
     {
