@@ -4,6 +4,7 @@ using System.Text;
 using System.Xml.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
@@ -12,10 +13,15 @@ namespace Core.DAO
         private List<Autor> _autori;
         private Storage<Autor> _storage;
 
+        public Subject AutorSubject;
+
+
         public AutorDAO()
         {
             _storage = new Storage<Autor>("autor.csv");
             _autori = _storage.Load();
+            AutorSubject = new Subject();
+
         }
 
         public int GenerateID()
@@ -29,6 +35,7 @@ namespace Core.DAO
             autor.Id = GenerateID();
             _autori.Add(autor);
             _storage.Save(_autori);
+            AutorSubject.NotifyObservers();
             return autor;
         }
 
@@ -47,6 +54,7 @@ namespace Core.DAO
             oldAutor.GodineIskustva = autor.GodineIskustva;
 
             _storage.Save(_autori);
+            AutorSubject.NotifyObservers();
             return oldAutor;
         }
 
@@ -57,6 +65,7 @@ namespace Core.DAO
 
             _autori.Remove(autor);
             _storage.Save(_autori);
+            AutorSubject.NotifyObservers();
             return autor;
         }
 

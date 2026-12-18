@@ -4,6 +4,7 @@ using System.Text;
 using System.Xml.Linq;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
@@ -12,10 +13,13 @@ namespace Core.DAO
         private List<Adresa> _adrese;
         private Storage<Adresa> _storage;
 
+        public Subject AdresaSubject; 
         public AdresaDAO()
         {
             _storage = new Storage<Adresa>("adresa.csv");
             _adrese = _storage.Load();
+            AdresaSubject = new Subject();
+
         }
 
         private int GenerateID()
@@ -29,6 +33,7 @@ namespace Core.DAO
             adresa.Id = GenerateID();
             _adrese.Add(adresa);
             _storage.Save(_adrese);
+            AdresaSubject.NotifyObservers();
             return adresa;
         }
 
@@ -43,6 +48,7 @@ namespace Core.DAO
             oldAdresa.Drzava = adresa.Drzava;
 
             _storage.Save(_adrese);
+            AdresaSubject.NotifyObservers();
             return oldAdresa;
         }
 
@@ -53,6 +59,7 @@ namespace Core.DAO
 
             _adrese.Remove(adresa);
             _storage.Save(_adrese);
+            AdresaSubject.NotifyObservers();
             return adresa;
         }
 
