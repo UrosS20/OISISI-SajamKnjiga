@@ -1,8 +1,6 @@
 ﻿using Core.Models;
 using Core.Storage;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace Core.DAO
 {
@@ -38,10 +36,14 @@ namespace Core.DAO
             _storage.Save(_izdavaci);
         }
 
-        public void Delete(int id)
+        public Izdavac? Delete(int id)
         {
-            _izdavaci.RemoveAll(i => i.Id == id);
+            Izdavac? izdavac = GetById(id);
+            if (izdavac == null) return null;
+
+            _izdavaci.Remove(izdavac);
             _storage.Save(_izdavaci);
+            return izdavac;
         }
     }
 }

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Xml.Linq;
+﻿using System.Collections.Generic;
 using Core.Models;
 using Core.Storage;
 
@@ -14,7 +11,7 @@ namespace Core.DAO
 
         public AutorKnjigaDAO()
         {
-            _storage = new Storage<AutorKnjiga>("autor_knjiga.txt");
+            _storage = new Storage<AutorKnjiga>("autor_knjiga.csv");
             _veze = _storage.Load();
         }
 
@@ -33,6 +30,18 @@ namespace Core.DAO
                 _veze.Remove(veza);
                 _storage.Save(_veze);
             }
+        }
+
+        public void RemoveVezeZaAutora(int autorId)
+        {
+            if (_veze.RemoveAll(v => v.AutorId == autorId) > 0)
+                _storage.Save(_veze);
+        }
+
+        public void RemoveVezeZaKnjigu(int knjigaId)
+        {
+            if (_veze.RemoveAll(v => v.KnjigaId == knjigaId) > 0)
+                _storage.Save(_veze);
         }
 
         public List<AutorKnjiga> GetAllAutoKnjigaVeze()

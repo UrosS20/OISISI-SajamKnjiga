@@ -1,9 +1,8 @@
 ﻿using Core.Models;
 using Core.Storage;
-using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Xml.Linq;
+using System;
+using System.Linq;
 
 namespace Core.DAO
 {
@@ -46,6 +45,7 @@ namespace Core.DAO
             oldPosetialac.BrojClanskeKarte = posetilac.BrojClanskeKarte;
             oldPosetialac.TrenutnaGodinaClanstva = posetilac.TrenutnaGodinaClanstva;
             oldPosetialac.Status = posetilac.Status;
+            oldPosetialac.ProsecnaOcenaRecenzije = posetilac.ProsecnaOcenaRecenzije;
 
             _storage.Save(_posetioci);
             return oldPosetialac;
@@ -68,6 +68,22 @@ namespace Core.DAO
         public Posetilac? GetPosetilacByID(int id)
         {
             return _posetioci.Find(p => p.Id == id);
+        }
+
+        public List<Posetilac> Search(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return new List<Posetilac>();
+
+            return _posetioci.Where(p =>
+                p.BrojClanskeKarte.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                p.Ime.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                p.Prezime.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                p.Adresa.ToString().Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                p.KontaktTelefon.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                p.Email.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                p.Status.ToString().Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
         }
 
         public void Reload()

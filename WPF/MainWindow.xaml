@@ -6,22 +6,22 @@
         xmlns:local="clr-namespace:WPF"
         mc:Ignorable="d"
         Title="Sajam knjiga"
+        Icon="pack://application:,,,/WPF;component/Resources/sajam-knjiga.ico"
         WindowStartupLocation="CenterScreen"
-        Loaded="Window_Loaded"
-        PreviewKeyDown="Window_PreviewKeyDown" Height="219" Width="668">
+        Loaded="Window_Loaded" Height="301" Width="668">
 
     <DockPanel>
         <!-- MENU BAR -->
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" Height="24">
             <!-- FILE -->
             <MenuItem Header="_File">
-                <MenuItem x:Name="MenuNew" Header="_New" InputGestureText="Ctrl+N">
+                <MenuItem x:Name="MenuNew" Header="_New">
                     <MenuItem.Icon>
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" VerticalAlignment="Center"/>
                     </MenuItem.Icon>
                 </MenuItem>
 
-                <MenuItem x:Name="MenuSave" Header="_Save" InputGestureText="Ctrl+S">
+                <MenuItem x:Name="MenuSave" Header="_Save">
                     <MenuItem.Icon>
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74E;" VerticalAlignment="Center"/>
                     </MenuItem.Icon>
@@ -50,7 +50,7 @@
                         </MenuItem.Icon>
                     </MenuItem>
 
-                    <MenuItem x:Name="MenuOpenIzdavaci" Header="Izdavači">
+                    <MenuItem x:Name="MenuOpenIzdavaci" Header="Izdavaci">
                         <MenuItem.Icon>
                             <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE731;" VerticalAlignment="Center"/>
                         </MenuItem.Icon>
@@ -59,7 +59,7 @@
 
                 <Separator/>
 
-                <MenuItem Header="_Close" InputGestureText="Ctrl+C" Click="MenuClose_Click">
+                <MenuItem Header="_Close" Click="MenuClose_Click">
                     <MenuItem.Icon>
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE711;" VerticalAlignment="Center"/>
                     </MenuItem.Icon>
@@ -96,15 +96,15 @@
             <DockPanel LastChildFill="False" Margin="4,0">
                 <!-- Leva strana: 3 dugmeta -->
                 <ToolBar DockPanel.Dock="Left" Background="Transparent" ToolBarTray.IsLocked="True">
-                    <Button x:Name="BtnToolbarNew" ToolTip="Dodaj novi entitet (Ctrl+N)" Padding="6,2">
+                    <Button x:Name="BtnToolbarNew" ToolTip="Dodaj novi entitet" Padding="6,2">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="14"/>
                     </Button>
 
-                    <Button x:Name="BtnToolbarEdit" ToolTip="Izmeni označeni entitet (Ctrl+E)" Padding="6,2">
+                    <Button x:Name="BtnToolbarEdit" ToolTip="Izmeni oznaceni entitet" Padding="6,2">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" FontSize="14"/>
                     </Button>
 
-                    <Button x:Name="BtnToolbarDelete" ToolTip="Obriši označeni entitet (Del)" Padding="6,2">
+                    <Button x:Name="BtnToolbarDelete" ToolTip="Obriši oznaceni entitet" Padding="6,2">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" FontSize="14"/>
                     </Button>
                 </ToolBar>
@@ -112,8 +112,8 @@
                 <!-- Desna strana: polje za pretragu + lupa -->
                 <ToolBar DockPanel.Dock="Right" Background="Transparent" ToolBarTray.IsLocked="True">
                     <TextBox x:Name="txtPretraga" Width="200" Height="24" VerticalContentAlignment="Center"
-                             ToolTip="Unesite kriterijum pretrage"/>
-                    <Button x:Name="BtnToolbarSearch" ToolTip="Pretraži (Enter)" Padding="6,2" Margin="2,0,0,0">
+                             ToolTip="Unesite kriterijum pretrage (Enter)" KeyDown="txtPretraga_KeyDown"/>
+                    <Button x:Name="BtnToolbarSearch" ToolTip="Pretraži (Enter)" Padding="6,2" Margin="2,0,0,0" Click="BtnToolbarSearch_Click">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" FontSize="14"/>
                     </Button>
                 </ToolBar>
@@ -140,18 +140,46 @@
         </StatusBar>
 
         <!-- Centralni panel sa tabovima -->
-        <TabControl x:Name="MainTabControl" Margin="5">
+        <TabControl x:Name="MainTabControl" Margin="5" SelectionChanged="MainTabControl_SelectionChanged">
             <TabItem Header="Posetioci" x:Name="TabPosetioci">
-                <DataGrid x:Name="dgPosetioci" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"/>
+                <DataGrid x:Name="dgPosetioci" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Broj clanske karte" Binding="{Binding BrojClanskeKarte}" Width="*"/>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
+                        <DataGridTextColumn Header="Adresa" Binding="{Binding Adresa}" Width="*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
 
             <TabItem Header="Autori" x:Name="TabAutori">
-                <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"/>
+                <DataGrid x:Name="dgAutori" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
+                        <DataGridTextColumn Header="Broj licne karte" Binding="{Binding BrojLicneKarte}" Width="*"/>
+                        <DataGridTextColumn Header="Datum rodenja" Binding="{Binding DatumRodjenja, StringFormat=dd.MM.yyyy.}" Width="*"/>
+                        <DataGridTextColumn Header="E-mail adresa" Binding="{Binding Email}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
 
             <TabItem Header="Knjige" x:Name="TabKnjige">
-                <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"/>
+                <DataGrid x:Name="dgKnjige" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ISBN knjige" Binding="{Binding ISBN}" Width="*"/>
+                        <DataGridTextColumn Header="Naziv knjige" Binding="{Binding Naziv}" Width="*"/>
+                        <DataGridTextColumn Header="Cena" Binding="{Binding Cena, StringFormat={}{0:N2} RSD}" Width="*"/>
+                        <DataGridTextColumn Header="Godina izdanja" Binding="{Binding GodinaIzdanja}" Width="*"/>
+                        <DataGridTextColumn Header="Žanr" Binding="{Binding ZanrKnjige}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
         </TabControl>
     </DockPanel>
 </Window>
+
