@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using Core.DAO;
+using Core.Models;
+using Core.Observer;
+
+namespace Core.Controllers
+{
+    public class PosetilacController
+    {
+        private readonly PosetilacDAO _posetilacDAO;
+
+        public PosetilacController()
+        {
+            _posetilacDAO = new PosetilacDAO();
+        }
+
+        public List<Posetilac> GetAllPosetioci()
+        {
+            return _posetilacDAO.GetAllPosetioci();
+        }
+
+        public void Add(Posetilac posetilac)
+        {
+            _posetilacDAO.AddPosetilac(posetilac);
+        }
+
+        public void RemovePosetilac(int id)
+        {
+            _posetilacDAO.RemovePosetilac(id);
+        }
+
+        public void Subscribe(IObserver observer)
+        {
+            _posetilacDAO.PosetilacSubject.Subscribe(observer);
+        }
+    }
+}
