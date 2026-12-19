@@ -1,4 +1,5 @@
 ﻿using Core.Models;
+using Core.Observer;
 using Core.Storage;
 using Core.Observer;
 using System.Collections.Generic;
@@ -9,9 +10,7 @@ namespace Core.DAO
     {
         private readonly List<Kupovina> _kupovine;
         private readonly Storage<Kupovina> _storage;
-
         public Subject KupovinaSubject;
-
         public KupovinaDAO()
         {
             _storage = new Storage<Kupovina>("kupovina.csv");

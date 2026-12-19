@@ -13,7 +13,6 @@ namespace Core.DAO
         private Storage<Posetilac> _storage;
 
         public Subject PosetilacSubject;
-
         public PosetilacDAO()
         {
             _storage = new Storage<Posetilac>("posetilac.csv");

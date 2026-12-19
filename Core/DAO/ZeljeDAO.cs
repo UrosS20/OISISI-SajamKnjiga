@@ -1,4 +1,5 @@
 using Core.Models;
+using Core.Observer;
 using Core.Storage;
 
 namespace Core.DAO
@@ -8,10 +9,12 @@ namespace Core.DAO
         private readonly List<Zelje> _zelje;
         private readonly Storage<Zelje> _storage;
 
+        public Subject ZeljaSubject;
         public ZeljeDAO()
         {
             _storage = new Storage<Zelje>("zelje.csv");
             _zelje = _storage.Load();
+            ZeljaSubject = new Subject();
         }
 
         public Zelje AddZelja(string brojClanskeKarte, int knjigaId)
@@ -37,6 +40,7 @@ namespace Core.DAO
 
             _zelje.Remove(zelja);
             _storage.Save(_zelje);
+            ZeljaSubject.NotifyObservers();
             return zelja;
         }
 
@@ -44,12 +48,15 @@ namespace Core.DAO
         {
             if (_zelje.RemoveAll(z => z.BrojClanskeKarte == brojClanskeKarte) > 0)
                 _storage.Save(_zelje);
+            ZeljaSubject.NotifyObservers();
         }
 
         public void RemoveZeljeZaKnjigu(int knjigaId)
         {
             if (_zelje.RemoveAll(z => z.KnjigaId == knjigaId.ToString()) > 0)
                 _storage.Save(_zelje);
+            ZeljaSubject.NotifyObservers();
+
         }
 
         public Zelje? GetZelja(string brojClanskeKarte, int knjigaId)
