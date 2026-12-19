@@ -74,7 +74,7 @@
                     </MenuItem.Icon>
                 </MenuItem>
 
-                <MenuItem x:Name="MenuDelete" Header="_Delete">
+                <MenuItem x:Name="MenuDelete" Header="_Delete" Click="MenuDelete_Click">
                     <MenuItem.Icon>
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" VerticalAlignment="Center"/>
                     </MenuItem.Icon>
@@ -104,7 +104,7 @@
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70F;" FontSize="14"/>
                     </Button>
 
-                    <Button x:Name="BtnToolbarDelete" ToolTip="Obriši oznaceni entitet" Padding="6,2">
+                    <Button x:Name="BtnToolbarDelete" ToolTip="Obriši oznaceni entitet" Padding="6,2" Click="MenuDelete_Click">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE74D;" FontSize="14"/>
                     </Button>
                 </ToolBar>

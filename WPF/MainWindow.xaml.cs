@@ -15,6 +15,9 @@ namespace WPF
         private readonly PosetilacDAO _posetilacDAO = new PosetilacDAO();
         private readonly AutorDAO _autorDAO = new AutorDAO();
         private readonly KnjigaDAO _knjigaDAO = new KnjigaDAO();
+        private readonly KupovinaDAO _kupovinaDAO = new KupovinaDAO();
+        private readonly ZeljeDAO _zeljeDAO = new ZeljeDAO();
+        private readonly AutorKnjigaDAO _autorKnjigaDAO = new AutorKnjigaDAO();
 
         public MainWindow()
         {
@@ -68,6 +71,106 @@ namespace WPF
         private void MenuClose_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
+        }
+
+        private void MenuDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (MainTabControl.SelectedItem == TabPosetioci)
+                ObrisiPosetioca();
+            else if (MainTabControl.SelectedItem == TabAutori)
+                ObrisiAutora();
+            else if (MainTabControl.SelectedItem == TabKnjige)
+                ObrisiKnjigu();
+        }
+
+        private void ObrisiPosetioca()
+        {
+            if (dgPosetioci.SelectedItem is not Posetilac posetilac)
+            {
+                MessageBox.Show("Označite posetioca koji želite da obrišete.", "Brisanje posetioca", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (_kupovinaDAO.GettAllKupovine().Any(k => k.PosetilacKupuje.BrojClanskeKarte == posetilac.BrojClanskeKarte))
+            {
+                MessageBox.Show("Posetilac ne može biti obrisan jer postoje evidentirane kupovine.", "Brisanje posetioca", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!PotvrdiBrisanje("posetioca", posetilac.Ime + " " + posetilac.Prezime))
+                return;
+
+            _zeljeDAO.RemoveZeljeZaPosetioca(posetilac.BrojClanskeKarte);
+            _posetilacDAO.RemovePosetilac(posetilac.Id);
+            OsveziPosetioce();
+        }
+
+        private void ObrisiAutora()
+        {
+            if (dgAutori.SelectedItem is not Autor autor)
+            {
+                MessageBox.Show("Označite autora koji želite da obrišete.", "Brisanje autora", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (!PotvrdiBrisanje("autora", autor.Ime + " " + autor.Prezime))
+                return;
+
+            _autorKnjigaDAO.RemoveVezeZaAutora(autor.Id);
+            _autorDAO.RemoveAutor(autor.Id);
+            OsveziAutore();
+        }
+
+        private void ObrisiKnjigu()
+        {
+            if (dgKnjige.SelectedItem is not Knjiga knjiga)
+            {
+                MessageBox.Show("Označite knjigu koju želite da obrišete.", "Brisanje knjige", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (_kupovinaDAO.GettAllKupovine().Any(k => k.KupljenaKnjiga.Id == knjiga.Id))
+            {
+                MessageBox.Show("Knjiga ne može biti obrisana jer postoje evidentirane kupovine.", "Brisanje knjige", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!PotvrdiBrisanje("knjige", knjiga.Naziv))
+                return;
+
+            _autorKnjigaDAO.RemoveVezeZaKnjigu(knjiga.Id);
+            _zeljeDAO.RemoveZeljeZaKnjigu(knjiga.Id);
+            _knjigaDAO.RemoveKnjiga(knjiga.Id);
+            OsveziKnjige();
+        }
+
+        private bool PotvrdiBrisanje(string nazivEntiteta, string naziv)
+        {
+            MessageBoxResult rezultat = MessageBox.Show(
+                $"Da li ste sigurni da želite da obrišete {nazivEntiteta} '{naziv}'?",
+                "Potvrda brisanja",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            return rezultat == MessageBoxResult.Yes;
+        }
+
+        private void OsveziPosetioce()
+        {
+            dgPosetioci.ItemsSource = null;
+            dgPosetioci.ItemsSource = _posetilacDAO.GetAllPosetioci();
+        }
+
+        private void OsveziAutore()
+        {
+            dgAutori.ItemsSource = null;
+            dgAutori.ItemsSource = _autorDAO.GetAllAutor();
+        }
+
+        private void OsveziKnjige()
+        {
+            dgKnjige.ItemsSource = null;
+            dgKnjige.ItemsSource = _knjigaDAO.GetAllKnjige();
         }
 
         private void BtnToolbarSearch_Click(object sender, RoutedEventArgs e)
