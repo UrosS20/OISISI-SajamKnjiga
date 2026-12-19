@@ -1,5 +1,6 @@
 ﻿using Core.Models;
 using Core.Storage;
+using Core.Observer;
 using System.Collections.Generic;
 
 namespace Core.DAO
@@ -9,10 +10,13 @@ namespace Core.DAO
         private Storage<Izdavac> _storage;
         private List<Izdavac> _izdavaci;
 
+        public Subject IzdavacSubject;
+
         public IzdavacDAO()
         {
             _storage = new Storage<Izdavac>("izdavaci.csv");
             _izdavaci = _storage.Load();
+            IzdavacSubject = new Subject();
         }
 
         public List<Izdavac> GetAll() => _izdavaci;
@@ -25,6 +29,7 @@ namespace Core.DAO
             izdavac.Id = noviId;
             _izdavaci.Add(izdavac);
             _storage.Save(_izdavaci);
+            IzdavacSubject.NotifyObservers();
         }
 
         public void Update(Izdavac izdavac)
@@ -34,6 +39,7 @@ namespace Core.DAO
 
             _izdavaci[index] = izdavac;
             _storage.Save(_izdavaci);
+            IzdavacSubject.NotifyObservers();
         }
 
         public Izdavac? Delete(int id)
@@ -43,6 +49,7 @@ namespace Core.DAO
 
             _izdavaci.Remove(izdavac);
             _storage.Save(_izdavaci);
+            IzdavacSubject.NotifyObservers();
             return izdavac;
         }
     }

@@ -4,12 +4,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Core.Controllers;
 using Core.DAO;
 using Core.Models;
+using Core.Observer;
 
 namespace WPF
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : Window, IObserver
     {
         private DispatcherTimer _statusTimer;
         private readonly PosetilacDAO _posetilacDAO = new PosetilacDAO();
@@ -18,10 +20,19 @@ namespace WPF
         private readonly KupovinaDAO _kupovinaDAO = new KupovinaDAO();
         private readonly ZeljeDAO _zeljeDAO = new ZeljeDAO();
         private readonly AutorKnjigaDAO _autorKnjigaDAO = new AutorKnjigaDAO();
+        private readonly PosetilacController _posetilacController;
+        private readonly AutorController _autorController;
+        private readonly KnjigaController _knjigaController;
 
         public MainWindow()
         {
             InitializeComponent();
+            _posetilacController = new PosetilacController(_posetilacDAO);
+            _autorController = new AutorController(_autorDAO);
+            _knjigaController = new KnjigaController(_knjigaDAO);
+            _posetilacController.Subscribe(this);
+            _autorController.Subscribe(this);
+            _knjigaController.Subscribe(this);
             UcitajPodatke();
             PokreniStatusSat();
         }
@@ -101,8 +112,7 @@ namespace WPF
                 return;
 
             _zeljeDAO.RemoveZeljeZaPosetioca(posetilac.BrojClanskeKarte);
-            _posetilacDAO.RemovePosetilac(posetilac.Id);
-            OsveziPosetioce();
+            _posetilacController.RemovePosetilac(posetilac.Id);
         }
 
         private void ObrisiAutora()
@@ -117,8 +127,7 @@ namespace WPF
                 return;
 
             _autorKnjigaDAO.RemoveVezeZaAutora(autor.Id);
-            _autorDAO.RemoveAutor(autor.Id);
-            OsveziAutore();
+            _autorController.RemoveAutor(autor.Id);
         }
 
         private void ObrisiKnjigu()
@@ -140,8 +149,7 @@ namespace WPF
 
             _autorKnjigaDAO.RemoveVezeZaKnjigu(knjiga.Id);
             _zeljeDAO.RemoveZeljeZaKnjigu(knjiga.Id);
-            _knjigaDAO.RemoveKnjiga(knjiga.Id);
-            OsveziKnjige();
+            _knjigaController.RemoveKnjiga(knjiga.Id);
         }
 
         private bool PotvrdiBrisanje(string nazivEntiteta, string naziv)
@@ -153,24 +161,6 @@ namespace WPF
                 MessageBoxImage.Question);
 
             return rezultat == MessageBoxResult.Yes;
-        }
-
-        private void OsveziPosetioce()
-        {
-            dgPosetioci.ItemsSource = null;
-            dgPosetioci.ItemsSource = _posetilacDAO.GetAllPosetioci();
-        }
-
-        private void OsveziAutore()
-        {
-            dgAutori.ItemsSource = null;
-            dgAutori.ItemsSource = _autorDAO.GetAllAutor();
-        }
-
-        private void OsveziKnjige()
-        {
-            dgKnjige.ItemsSource = null;
-            dgKnjige.ItemsSource = _knjigaDAO.GetAllKnjige();
         }
 
         private void BtnToolbarSearch_Click(object sender, RoutedEventArgs e)
@@ -185,6 +175,11 @@ namespace WPF
                 PretraziAktivniTab();
                 e.Handled = true;
             }
+        }
+
+        public void Update()
+        {
+            PretraziAktivniTab();
         }
 
         private void PretraziAktivniTab()

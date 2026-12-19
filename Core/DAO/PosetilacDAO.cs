@@ -1,5 +1,6 @@
 ﻿using Core.Models;
 using Core.Storage;
+using Core.Observer;
 using System.Collections.Generic;
 using System;
 using System.Linq;
@@ -11,10 +12,13 @@ namespace Core.DAO
         private List<Posetilac> _posetioci;
         private Storage<Posetilac> _storage;
 
+        public Subject PosetilacSubject;
+
         public PosetilacDAO()
         {
             _storage = new Storage<Posetilac>("posetilac.csv");
             _posetioci = _storage.Load();
+            PosetilacSubject = new Subject();
         }
 
         public int GenerateID()
@@ -28,6 +32,7 @@ namespace Core.DAO
             posetilac.Id = GenerateID();
             _posetioci.Add(posetilac);
             _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
             return posetilac;
         }
 
@@ -48,6 +53,7 @@ namespace Core.DAO
             oldPosetialac.ProsecnaOcenaRecenzije = posetilac.ProsecnaOcenaRecenzije;
 
             _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
             return oldPosetialac;
         }
 
@@ -57,6 +63,7 @@ namespace Core.DAO
             if (posetilac == null) return null;
             _posetioci.Remove(posetilac);
             _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
             return posetilac;
         }
 

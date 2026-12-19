@@ -11,9 +11,13 @@ namespace Core.Controllers
     {
         private readonly PosetilacDAO _posetilacDAO;
 
-        public PosetilacController()
+        public PosetilacController() : this(new PosetilacDAO())
         {
-            _posetilacDAO = new PosetilacDAO();
+        }
+
+        public PosetilacController(PosetilacDAO posetilacDAO)
+        {
+            _posetilacDAO = posetilacDAO;
         }
 
         public List<Posetilac> GetAllPosetioci()

@@ -11,9 +11,13 @@ namespace Core.Controllers
     {
         private readonly AutorDAO _autorDAO;
 
-        public AutorController()
+        public AutorController() : this(new AutorDAO())
         {
-            _autorDAO = new AutorDAO();
+        }
+
+        public AutorController(AutorDAO autorDAO)
+        {
+            _autorDAO = autorDAO;
         }
 
         public List<Autor> GetAllAutor()

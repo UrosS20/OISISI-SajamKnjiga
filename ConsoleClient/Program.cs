@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Core.Controllers;
 using Core.DAO;
 using Core.Models;
 
@@ -10,6 +11,9 @@ var knjigaDao = new KnjigaDAO();
 var posetilacDao = new PosetilacDAO();
 var kupovinaDao = new KupovinaDAO();
 var zeljeDao = new ZeljeDAO();
+var autorController = new AutorController(autorDao);
+var knjigaController = new KnjigaController(knjigaDao);
+var posetilacController = new PosetilacController(posetilacDao);
 
 while (true)
 {
@@ -179,7 +183,7 @@ void AuthorMenu()
                 }
 
                 autorKnjigaDao.RemoveVezeZaAutora(authorId);
-                autorDao.RemoveAutor(authorId);
+                autorController.RemoveAutor(authorId);
                 Pause("Autor je obrisan.");
                 break;
             }
@@ -277,9 +281,9 @@ void BookMenu()
                     break;
                 }
 
-                knjigaDao.RemoveKnjiga(id);
                 autorKnjigaDao.RemoveVezeZaKnjigu(id);
                 zeljeDao.RemoveZeljeZaKnjigu(id);
+                knjigaController.RemoveKnjiga(id);
                 Pause("Knjiga je obrisana.");
                 break;
             }
@@ -328,7 +332,7 @@ void VisitorMenu()
                 }
 
                 zeljeDao.RemoveZeljeZaPosetioca(visitor.BrojClanskeKarte);
-                posetilacDao.RemovePosetilac(visitorId);
+                posetilacController.RemovePosetilac(visitorId);
                 Pause("Posetilac je obrisan.");
                 break;
             }
