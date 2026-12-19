@@ -39,5 +39,10 @@ namespace Core.Controllers
         {
             _autorDAO.AutorSubject.Subscribe(observer);
         }
+
+        public void Unsubscribe(IObserver observer)
+        {
+            _autorDAO.AutorSubject.Unsubscribe(observer);
+        }
     }
 }

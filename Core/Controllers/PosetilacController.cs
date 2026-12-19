@@ -39,5 +39,10 @@ namespace Core.Controllers
         {
             _posetilacDAO.PosetilacSubject.Subscribe(observer);
         }
+
+        public void Unsubscribe(IObserver observer)
+        {
+            _posetilacDAO.PosetilacSubject.Unsubscribe(observer);
+        }
     }
 }

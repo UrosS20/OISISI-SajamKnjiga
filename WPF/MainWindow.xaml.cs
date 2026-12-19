@@ -33,8 +33,17 @@ namespace WPF
             _posetilacController.Subscribe(this);
             _autorController.Subscribe(this);
             _knjigaController.Subscribe(this);
+            Closed += MainWindow_Closed;
             UcitajPodatke();
             PokreniStatusSat();
+        }
+
+        private void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            _posetilacController.Unsubscribe(this);
+            _autorController.Unsubscribe(this);
+            _knjigaController.Unsubscribe(this);
+            _statusTimer.Stop();
         }
 
         private void UcitajPodatke()
