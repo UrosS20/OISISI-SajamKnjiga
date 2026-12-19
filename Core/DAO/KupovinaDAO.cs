@@ -1,7 +1,6 @@
 ﻿using Core.Models;
 using Core.Observer;
 using Core.Storage;
-using Core.Observer;
 using System.Collections.Generic;
 
 namespace Core.DAO

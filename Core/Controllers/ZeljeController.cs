@@ -9,31 +9,31 @@ namespace Core.Controllers
 {
     public class ZeljeController
     {
-        private readonly KupovinaDAO _kupovinaDAO;
+        private readonly ZeljeDAO _zeljeDAO;
 
-        public KupovinaController()
+        public ZeljeController()
         {
-            _kupovinaDAO = new KupovinaDAO();
+            _zeljeDAO = new ZeljeDAO();
         }
 
-        public List<Kupovina> GetAllKupovine()
+        public List<Zelje> GetAllZelje()
         {
-            return _kupovinaDAO.GettAllKupovine();
+            return _zeljeDAO.GetAllZelje();
         }
 
-        public void Add(Kupovina kupovina)
+        public void AddZelja(string brojClanskeKarte, int knjigaId)
         {
-            _kupovinaDAO.AddKupovina(kupovina);
+            _zeljeDAO.AddZelja (brojClanskeKarte, knjigaId);
         }
 
-        public void RemoveKupovina(int id)
+        public void RemoveZelja(string brojClanskeKarte, int knjigaId)
         {
-            _kupovinaDAO.RemoveKupovina(id);
+            _zeljeDAO.RemoveZelja(brojClanskeKarte, knjigaId);
         }
 
         public void Subscribe(IObserver observer)
         {
-            _kupovinaDAO.KupovinaSubject.Subscribe(observer);
+            _zeljeDAO.ZeljaSubject.Subscribe(observer);
         }
     }
 }
