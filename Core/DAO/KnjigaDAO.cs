@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
@@ -9,10 +10,12 @@ namespace Core.DAO
         private List<Knjiga> _knjige;
         private Storage<Knjiga> _storage;
 
+        public Subject KnjigaSubject;
         public KnjigaDAO()
         {
             _storage = new Storage<Knjiga>("knjiga.csv");
             _knjige = _storage.Load();
+            KnjigaSubject = new Subject();
         }
 
         public int GenerateID()
@@ -26,6 +29,7 @@ namespace Core.DAO
             knjiga.Id = GenerateID();
             _knjige.Add(knjiga);
             _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
             return knjiga;
         }
 
@@ -43,6 +47,7 @@ namespace Core.DAO
             oldKnjiga.IzdavacId = knjiga.IzdavacId;
 
             _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
             return oldKnjiga;
         }
         public Knjiga? RemoveKnjiga(int id)
@@ -52,6 +57,7 @@ namespace Core.DAO
 
             _knjige.Remove(knjiga);
             _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
             return knjiga;
         }
 

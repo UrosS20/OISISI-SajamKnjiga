@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Core.Models;
 using Core.Storage;
+using Core.Observer;
 
 namespace Core.DAO
 {
@@ -9,10 +10,12 @@ namespace Core.DAO
         private readonly List<AutorKnjiga> _veze;
         private readonly Storage<AutorKnjiga> _storage;
 
+        public Subject AutorKnjigaSubject;
         public AutorKnjigaDAO()
         {
             _storage = new Storage<AutorKnjiga>("autor_knjiga.csv");
             _veze = _storage.Load();
+            AutorKnjigaSubject = new Subject();
         }
 
         public void AddVeza(int autorId, int knjigaId)
@@ -20,6 +23,7 @@ namespace Core.DAO
             AutorKnjiga veza = new AutorKnjiga(autorId, knjigaId);
             _veze.Add(veza);
             _storage.Save(_veze);
+            AutorKnjigaSubject.NotifyObservers();
         }
 
         public void RemoveVeza(int autorId, int knjigaId)
@@ -30,18 +34,24 @@ namespace Core.DAO
                 _veze.Remove(veza);
                 _storage.Save(_veze);
             }
+            AutorKnjigaSubject.NotifyObservers();
+
         }
 
         public void RemoveVezeZaAutora(int autorId)
         {
             if (_veze.RemoveAll(v => v.AutorId == autorId) > 0)
                 _storage.Save(_veze);
+            AutorKnjigaSubject.NotifyObservers();
+
         }
 
         public void RemoveVezeZaKnjigu(int knjigaId)
         {
             if (_veze.RemoveAll(v => v.KnjigaId == knjigaId) > 0)
                 _storage.Save(_veze);
+            AutorKnjigaSubject.NotifyObservers();
+
         }
 
         public List<AutorKnjiga> GetAllAutoKnjigaVeze()

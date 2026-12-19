@@ -1,4 +1,5 @@
 ﻿using Core.Models;
+using Core.Observer;
 using Core.Storage;
 using System.Collections.Generic;
 
@@ -8,11 +9,12 @@ namespace Core.DAO
     {
         private readonly List<Kupovina> _kupovine;
         private readonly Storage<Kupovina> _storage;
-
+        public Subject KupovinaSubject;
         public KupovinaDAO()
         {
             _storage = new Storage<Kupovina>("kupovina.csv");
             _kupovine = _storage.Load();
+            KupovinaSubject = new Subject();
         }
 
         public int GenerateID()
@@ -26,6 +28,7 @@ namespace Core.DAO
             kupovina.Id = GenerateID();
             _kupovine.Add(kupovina);
             _storage.Save(_kupovine);
+            KupovinaSubject.NotifyObservers();
             return kupovina;
         }
 
@@ -42,6 +45,7 @@ namespace Core.DAO
             oldKupovina.Komentar = kupovina.Komentar;
 
             _storage.Save(_kupovine);
+            KupovinaSubject.NotifyObservers();
             return oldKupovina;
         }
 
@@ -51,6 +55,7 @@ namespace Core.DAO
             if (kupovina == null) return null;
             _kupovine.Remove(kupovina);
             _storage.Save(_kupovine);
+            KupovinaSubject.NotifyObservers();
             return kupovina;
         }
 
