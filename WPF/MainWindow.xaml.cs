@@ -8,6 +8,7 @@ using Core.Controllers;
 using Core.DAO;
 using Core.Models;
 using Core.Observer;
+using WPF.Views;
 
 namespace WPF
 {
@@ -220,6 +221,35 @@ namespace WPF
             sb.AppendLine("• Luka Stojakovic");
 
             MessageBox.Show(sb.ToString(), "About - Sajam knjiga", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void MenuNew_Click(object sender, RoutedEventArgs e)
+        {
+            OtvoriFormuZaDodavanje();
+        }
+
+        private void BtnToolbarNew_Click(object sender, RoutedEventArgs e)
+        {
+            OtvoriFormuZaDodavanje();
+        }
+
+        private void OtvoriFormuZaDodavanje()
+        {
+            if (MainTabControl.SelectedItem == TabPosetioci)
+            {
+                AddPosetioca prozor = new AddPosetioca(_posetilacController);
+
+                prozor.Owner = this;
+                prozor.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Forma za dodavanje ovog entiteta još nije implementirana.",
+                    "Dodavanje",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
         }
     }
 }

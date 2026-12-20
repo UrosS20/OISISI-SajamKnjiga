@@ -15,7 +15,7 @@
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" Height="24">
             <!-- FILE -->
             <MenuItem Header="_File">
-                <MenuItem x:Name="MenuNew" Header="_New">
+                <MenuItem x:Name="MenuNew" Header="_New" Click="MenuNew_Click">
                     <MenuItem.Icon>
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" VerticalAlignment="Center"/>
                     </MenuItem.Icon>
@@ -96,7 +96,7 @@
             <DockPanel LastChildFill="False" Margin="4,0">
                 <!-- Leva strana: 3 dugmeta -->
                 <ToolBar DockPanel.Dock="Left" Background="Transparent" ToolBarTray.IsLocked="True">
-                    <Button x:Name="BtnToolbarNew" ToolTip="Dodaj novi entitet" Padding="6,2">
+                    <Button x:Name="BtnToolbarNew" ToolTip="Dodaj novi entitet" Padding="6,2" Click="BtnToolbarNew_Click">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="14"/>
                     </Button>
 
