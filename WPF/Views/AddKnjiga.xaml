@@ -1,0 +1,102 @@
+﻿<Window x:Class="WPF.Views.AddKnjiga"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WPF.Views"
+        mc:Ignorable="d"
+        Title="Dodavanje knjige"
+        Height="420" Width="440"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid Margin="15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="145"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="42"/>
+                    <RowDefinition Height="42"/>
+                    <RowDefinition Height="42"/>
+                    <RowDefinition Height="42"/>
+                    <RowDefinition Height="42"/>
+                    <RowDefinition Height="42"/>
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" Grid.Column="0"
+                       Content="ISBN"
+                       VerticalAlignment="Center"/>
+
+                <TextBox x:Name="txtISBN"
+                         Grid.Row="0" Grid.Column="1"
+                         VerticalContentAlignment="Center"/>
+
+                <Label Grid.Row="1" Grid.Column="0"
+                       Content="Naziv"
+                       VerticalAlignment="Center"/>
+
+                <TextBox x:Name="txtNaziv"
+                         Grid.Row="1" Grid.Column="1"
+                         VerticalContentAlignment="Center"/>
+
+                <Label Grid.Row="2" Grid.Column="0"
+                       Content="Žanr"
+                       VerticalAlignment="Center"/>
+
+                <TextBox x:Name="txtZanr"
+                         Grid.Row="2" Grid.Column="1"
+                         VerticalContentAlignment="Center"/>
+
+                <Label Grid.Row="3" Grid.Column="0"
+                       Content="Godina izdanja"
+                       VerticalAlignment="Center"/>
+
+                <TextBox x:Name="txtGodinaIzdanja"
+                         Grid.Row="3" Grid.Column="1"
+                         VerticalContentAlignment="Center"/>
+
+                <Label Grid.Row="4" Grid.Column="0"
+                       Content="Cena (RSD)"
+                       VerticalAlignment="Center"/>
+
+                <TextBox x:Name="txtCena"
+                         Grid.Row="4" Grid.Column="1"
+                         VerticalContentAlignment="Center"/>
+
+                <Label Grid.Row="5" Grid.Column="0"
+                       Content="Broj strana"
+                       VerticalAlignment="Center"/>
+
+                <TextBox x:Name="txtBrStrana"
+                         Grid.Row="5" Grid.Column="1"
+                         VerticalContentAlignment="Center"/>
+            </Grid>
+
+            <StackPanel Grid.Row="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,15,0,0">
+
+                <Button Content="Odustani"
+                        Width="90"
+                        Height="30"
+                        Margin="0,0,10,0"
+                        Click="Odustani_Click"/>
+
+                <Button Content="Potvrdi"
+                        Width="90"
+                        Height="30"
+                        IsDefault="True"
+                        Click="Potvrdi_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
