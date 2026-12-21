@@ -4,19 +4,20 @@ using Core.Observer;
 using System.Collections.Generic;
 using System;
 using System.Linq;
+using System.Collections.ObjectModel;
 
 namespace Core.DAO
 {
     public class PosetilacDAO
     {
-        private List<Posetilac> _posetioci;
+        private ObservableCollection<Posetilac> _posetioci;
         private Storage<Posetilac> _storage;
 
         public Subject PosetilacSubject;
         public PosetilacDAO()
         {
             _storage = new Storage<Posetilac>("posetilac.csv");
-            _posetioci = _storage.Load();
+            _posetioci = new ObservableCollection<Posetilac>(_storage.Load());
             PosetilacSubject = new Subject();
         }
 
@@ -30,7 +31,7 @@ namespace Core.DAO
         {
             posetilac.Id = GenerateID();
             _posetioci.Add(posetilac);
-            _storage.Save(_posetioci);
+            _storage.Save(_posetioci.ToList());
             PosetilacSubject.NotifyObservers();
             return posetilac;
         }
@@ -51,7 +52,7 @@ namespace Core.DAO
             oldPosetialac.Status = posetilac.Status;
             oldPosetialac.ProsecnaOcenaRecenzije = posetilac.ProsecnaOcenaRecenzije;
 
-            _storage.Save(_posetioci);
+            _storage.Save(_posetioci.ToList());
             PosetilacSubject.NotifyObservers();
             return oldPosetialac;
         }
@@ -61,19 +62,19 @@ namespace Core.DAO
             Posetilac? posetilac = GetPosetilacByID(id);
             if (posetilac == null) return null;
             _posetioci.Remove(posetilac);
-            _storage.Save(_posetioci);
+            _storage.Save(_posetioci.ToList());
             PosetilacSubject.NotifyObservers();
             return posetilac;
         }
 
-        public List<Posetilac> GetAllPosetioci()
+        public ObservableCollection<Posetilac> GetAllPosetioci()
         {
             return _posetioci;
         }
 
         public Posetilac? GetPosetilacByID(int id)
         {
-            return _posetioci.Find(p => p.Id == id);
+            return _posetioci.FirstOrDefault(p => p.Id == id);
         }
 
         public List<Posetilac> Search(string query)
@@ -94,7 +95,12 @@ namespace Core.DAO
 
         public void Reload()
         {
-            _posetioci = _storage.Load();
+            _posetioci.Clear();
+
+            foreach (Posetilac posetilac in _storage.Load())
+            {
+                _posetioci.Add(posetilac);
+            }
         }
     }
 }

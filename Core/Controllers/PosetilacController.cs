@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 using Core.DAO;
 using Core.Models;
@@ -20,7 +21,7 @@ namespace Core.Controllers
             _posetilacDAO = posetilacDAO;
         }
 
-        public List<Posetilac> GetAllPosetioci()
+        public ObservableCollection<Posetilac> GetAllPosetioci()
         {
             return _posetilacDAO.GetAllPosetioci();
         }
@@ -33,6 +34,11 @@ namespace Core.Controllers
         public void RemovePosetilac(int id)
         {
             _posetilacDAO.RemovePosetilac(id);
+        }
+
+        public void Update(Posetilac posetilac)
+        {
+            _posetilacDAO.UpdatePosetilac(posetilac);
         }
 
         public void Subscribe(IObserver observer)

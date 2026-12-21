@@ -2,12 +2,14 @@
 using Core.Models;
 using Core.Observer;
 using Core.Storage;
+using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace Core.DAO
 {
     public class KnjigaDAO
     {
-        private List<Knjiga> _knjige;
+        private ObservableCollection<Knjiga> _knjige;
         private Storage<Knjiga> _storage;
 
         public Subject KnjigaSubject;
@@ -15,7 +17,7 @@ namespace Core.DAO
         public KnjigaDAO()
         {
             _storage = new Storage<Knjiga>("knjiga.csv");
-            _knjige = _storage.Load();
+            _knjige =  new ObservableCollection<Knjiga>(_storage.Load());
             KnjigaSubject = new Subject();
         }
 
@@ -29,7 +31,7 @@ namespace Core.DAO
         {
             knjiga.Id = GenerateID();
             _knjige.Add(knjiga);
-            _storage.Save(_knjige);
+            _storage.Save(_knjige.ToList());
             KnjigaSubject.NotifyObservers();
             return knjiga;
         }
@@ -47,7 +49,7 @@ namespace Core.DAO
             oldKnjiga.BrStrana = knjiga.BrStrana;
             oldKnjiga.IzdavacId = knjiga.IzdavacId;
 
-            _storage.Save(_knjige);
+            _storage.Save(_knjige.ToList());
             KnjigaSubject.NotifyObservers();
             return oldKnjiga;
         }
@@ -57,19 +59,19 @@ namespace Core.DAO
             if (knjiga == null) return null;
 
             _knjige.Remove(knjiga);
-            _storage.Save(_knjige);
+            _storage.Save(_knjige.ToList());
             KnjigaSubject.NotifyObservers();
             return knjiga;
         }
 
-        public List<Knjiga> GetAllKnjige()
+        public ObservableCollection<Knjiga> GetAllKnjige()
         {
             return _knjige;
         }
 
         public Knjiga? GetKnjigaByID(int id)
         {
-            return _knjige.Find(k => k.Id == id);
+            return _knjige.FirstOrDefault(k => k.Id == id);
         }
 
         public List<Knjiga> Search(string query)

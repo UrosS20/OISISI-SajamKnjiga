@@ -1,4 +1,5 @@
-﻿using Core.DAO;
+﻿using System.Collections.ObjectModel;
+using Core.DAO;
 using Core.Models;
 using Core.Observer;
 
@@ -17,9 +18,24 @@ namespace Core.Controllers
             _knjigaDAO = knjigaDAO;
         }
 
+        public Knjiga AddKnjiga(Knjiga knjiga)
+        {
+            return _knjigaDAO.AddKnjiga(knjiga);
+        }
+
+        public ObservableCollection<Knjiga> GetAllKnjige()
+        {
+            return _knjigaDAO.GetAllKnjige();
+        }
+
         public Knjiga? RemoveKnjiga(int id)
         {
             return _knjigaDAO.RemoveKnjiga(id);
+        }
+
+        public Knjiga? Update(Knjiga knjiga)
+        {
+            return _knjigaDAO.UpdateKnjiga(knjiga);
         }
 
         public void Subscribe(IObserver observer)

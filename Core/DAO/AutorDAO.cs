@@ -2,12 +2,14 @@
 using Core.Models;
 using Core.Storage;
 using Core.Observer;
+using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace Core.DAO
 {
     public class AutorDAO
     {
-        private List<Autor> _autori;
+        private ObservableCollection<Autor> _autori;
         private Storage<Autor> _storage;
 
         public Subject AutorSubject;
@@ -16,7 +18,7 @@ namespace Core.DAO
         public AutorDAO()
         {
             _storage = new Storage<Autor>("autor.csv");
-            _autori = _storage.Load();
+            _autori = new ObservableCollection<Autor>(_storage.Load());
             AutorSubject = new Subject();
 
         }
@@ -31,7 +33,7 @@ namespace Core.DAO
         {
             autor.Id = GenerateID();
             _autori.Add(autor);
-            _storage.Save(_autori);
+            _storage.Save(_autori.ToList());
             AutorSubject.NotifyObservers();
             return autor;
         }
@@ -50,7 +52,7 @@ namespace Core.DAO
             oldAutor.BrojLicneKarte = autor.BrojLicneKarte;
             oldAutor.GodineIskustva = autor.GodineIskustva;
 
-            _storage.Save(_autori);
+            _storage.Save(_autori.ToList());
             AutorSubject.NotifyObservers();
             return oldAutor;
         }
@@ -61,19 +63,19 @@ namespace Core.DAO
             if (autor == null) return null;
 
             _autori.Remove(autor);
-            _storage.Save(_autori);
+            _storage.Save(_autori.ToList());
             AutorSubject.NotifyObservers();
             return autor;
         }
 
-        public List<Autor> GetAllAutor()
+        public ObservableCollection<Autor> GetAllAutor()
         {
             return _autori;
         }
 
         public Autor? GetAutorByID(int id)
         {
-            return _autori.Find(a => a.Id == id);
+            return _autori.FirstOrDefault(a => a.Id == id);
         }
 
         public List<Autor> Search(string query)
@@ -91,7 +93,12 @@ namespace Core.DAO
 
         public void Reload()
         {
-            _autori = _storage.Load();
+            _autori.Clear();
+
+            foreach (Autor autor in _storage.Load())
+            {
+                _autori.Add(autor);
+            }
         }
 
         public List<Autor> GetAllAutor(int page, int pageSize, string sortCriteria, SortDirection sortDirection)

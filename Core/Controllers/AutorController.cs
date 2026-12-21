@@ -4,6 +4,7 @@ using System.Text;
 using Core.Models;
 using Core.DAO;
 using Core.Observer;
+using System.Collections.ObjectModel;
 
 namespace Core.Controllers
 {
@@ -20,7 +21,7 @@ namespace Core.Controllers
             _autorDAO = autorDAO;
         }
 
-        public List<Autor> GetAllAutor()
+        public ObservableCollection<Autor> GetAllAutor()
         {
             return _autorDAO.GetAllAutor();
         }
@@ -33,6 +34,11 @@ namespace Core.Controllers
         public void RemoveAutor(int id)
         {
             _autorDAO.RemoveAutor(id);
+        }
+
+        public void Update(Autor autor)
+        {
+            _autorDAO.UpdateAutor(autor);
         }
 
         public void Subscribe(IObserver observer)
