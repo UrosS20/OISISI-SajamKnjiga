@@ -49,9 +49,9 @@ namespace WPF
 
         private void UcitajPodatke()
         {
-            dgPosetioci.ItemsSource = _posetilacDAO.GetAllPosetioci();
-            dgAutori.ItemsSource = _autorDAO.GetAllAutor();
-            dgKnjige.ItemsSource = _knjigaDAO.GetAllKnjige();
+            dgPosetioci.ItemsSource = _posetilacController.GetAllPosetioci();
+            dgAutori.ItemsSource = _autorController.GetAllAutor();
+            dgKnjige.ItemsSource = _knjigaController.GetAllKnjige();
         }
 
         private void PokreniStatusSat()
@@ -190,6 +190,19 @@ namespace WPF
         public void Update()
         {
             PretraziAktivniTab();
+
+            if (MainTabControl.SelectedItem == TabPosetioci)
+            {
+                dgPosetioci.Items.Refresh();
+            }
+            else if (MainTabControl.SelectedItem == TabAutori)
+            {
+                dgAutori.Items.Refresh();
+            }
+            else if(MainTabControl.SelectedItem == TabKnjige)
+            {
+                dgKnjige.Items.Refresh();
+            }
         }
 
         private void PretraziAktivniTab()
@@ -242,11 +255,108 @@ namespace WPF
                 prozor.Owner = this;
                 prozor.ShowDialog();
             }
+            else if (MainTabControl.SelectedItem == TabKnjige)
+            {
+                AddKnjiga prozor = new AddKnjiga(_knjigaController);
+                prozor.Owner = this;
+                prozor.ShowDialog();
+            }
+            else if (MainTabControl.SelectedItem == TabAutori)
+            {
+                AddAutora prozor = new AddAutora(_autorController);
+                prozor.Owner = this;
+                prozor.ShowDialog();
+            }
             else
             {
                 MessageBox.Show(
                     "Forma za dodavanje ovog entiteta još nije implementirana.",
                     "Dodavanje",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+        }
+
+        private void IzmeniPosetioca()
+        {
+            if (dgPosetioci.SelectedItem is not Posetilac posetilac)
+            {
+                MessageBox.Show(
+                    "Označite posetioca kojeg želite da izmenite.",
+                    "Izmena posetioca",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+            EditPosetioca prozor = new EditPosetioca(_posetilacController, posetilac);
+            prozor.Owner = this;
+            prozor.ShowDialog();
+        }
+
+        private void IzmeniAutora()
+        {
+            if (dgAutori.SelectedItem is not Autor autor)
+            {
+                MessageBox.Show(
+                    "Označite autora kojeg želite da izmenite.",
+                    "Izmena autora",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            EditAutora prozor = new EditAutora(
+                _autorController,
+                autor
+            );
+
+            prozor.Owner = this;
+            prozor.ShowDialog();
+        }
+
+        private void IzmeniKnjigu()
+        {
+            if (dgKnjige.SelectedItem is not Knjiga knjiga)
+            {
+                MessageBox.Show(
+                    "Označite knjigu koju želite da izmenite.",
+                    "Izmena knjige",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            EditKnjiga prozor = new EditKnjiga(
+                _knjigaController,
+                knjiga
+            );
+
+            prozor.Owner = this;
+            prozor.ShowDialog();
+        }
+
+        private void BtnToolbarEdit_Click(object sender, RoutedEventArgs e)
+        {
+            if (MainTabControl.SelectedItem == TabPosetioci)
+            {
+                IzmeniPosetioca();
+            }
+            else if(MainTabControl.SelectedItem == TabAutori)
+            {
+                IzmeniAutora();
+            }
+            else if (MainTabControl.SelectedItem == TabKnjige)
+            {
+                IzmeniKnjigu();
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Izmena ovog entiteta još nije implementirana.",
+                    "Izmena",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
